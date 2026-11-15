@@ -294,3 +294,23 @@ footer { padding: 3.5rem 0 2.5rem; font-size: 0.8rem; color: var(--ink2); }
 .choices input:focus-visible + span { outline: 2px solid var(--wine); outline-offset: 2px; }
 button.btn { border: 0; cursor: pointer; font-family: inherit; }
 @media (max-width: 960px) { .photo-band { grid-template-columns: 1fr 1fr; } .photo-band figure:nth-child(3) { display: none; } }
+
+/* 撮影メニュー：写真を使わない目次型 */
+.menu-index { gap: 0; border-top: 1px solid var(--ink); }
+.menu-index .menu-item { display: block; padding: clamp(1.8rem, 3.5vw, 2.6rem) 0; border-bottom: 1px solid var(--line); }
+.menu-index .menu-item > div { display: grid; grid-template-columns: 5rem 1fr 1.25fr; column-gap: clamp(1.5rem, 4vw, 4rem); align-items: start; }
+.menu-index .menu-no { grid-row: 1 / span 3; font-size: 2.6rem; color: var(--wine); opacity: 0.55; }
+.menu-index h3 { grid-column: 2; margin: 0 0 0.5rem; }
+.menu-index .menu-for { grid-column: 2; margin: 0; }
+.menu-index .menu-item p:not(.menu-for) { grid-column: 3; grid-row: 1 / span 2; margin-bottom: 1rem; }
+.menu-index .menu-links { grid-column: 3; }
+@media (max-width: 960px) {
+  .menu-index .menu-item > div { grid-template-columns: 3.2rem 1fr; }
+  .menu-index .menu-no { grid-row: 1 / span 2; font-size: 2rem; }
+  .menu-index .menu-item p:not(.menu-for), .menu-index .menu-links { grid-column: 1 / -1; grid-row: auto; }
+  .menu-index .menu-item p:not(.menu-for) { margin-top: 1rem; }
+}
+@media (max-width: 600px) {
+  .hero h1 { font-size: 1.6rem; }
+  .hero h1 .nb { white-space: normal; }
+}
