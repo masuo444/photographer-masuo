@@ -314,3 +314,4 @@ button.btn { border: 0; cursor: pointer; font-family: inherit; }
   .hero h1 { font-size: 1.6rem; }
   .hero h1 .nb { white-space: normal; }
 }
+.cta { background: var(--ink); }
