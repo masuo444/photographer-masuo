@@ -167,6 +167,7 @@
 
     <div class="rv">
       <form class="form" id="contactForm" novalidate>
+      <div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden"><label for="website">Website</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
         <div class="field">
           <label for="name">お名前<span class="req">必須</span></label>
           <input type="text" id="name" name="name" placeholder="山田 花子" autocomplete="name" required />
@@ -288,7 +289,7 @@
     try {
       const res = await fetch('/api/contact', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lang: 'ja', name, email, company: v('company'), contactInfo: v('contactInfo'), purpose: purposeEl.value, timing: v('timing'), location: v('location'), usage: v('usage'), message: v('message') }),
+        body: JSON.stringify({ lang: 'ja', name, email, company: v('company'), contactInfo: v('contactInfo'), purpose: purposeEl.value, timing: v('timing'), location: v('location'), usage: v('usage'), message: v('message'), website: v('website') }),
       });
       if (res.ok) {
         document.getElementById('contactForm').style.display = 'none';
