@@ -1,0 +1,4 @@
+# 公開しないもの（Git連携デプロイでも有効）
+*.zip
+internal/
+.DS_Store

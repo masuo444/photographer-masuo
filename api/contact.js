@@ -1,3 +1,17 @@
+// 送信を受け付ける Origin（本番と Vercel のプレビュー）
+const ALLOWED_ORIGINS = /^https:\/\/(photographer\.fomus\.jp|[a-z0-9-]+\.vercel\.app)$/;
+const RATE_WINDOW_MS = 10 * 60 * 1000;
+const RATE_MAX = 5;
+const hits = new Map();
+function withinLimit(ip) {
+  const now = Date.now();
+  const recent = (hits.get(ip) || []).filter((t) => now - t < RATE_WINDOW_MS);
+  recent.push(now);
+  hits.set(ip, recent);
+  if (hits.size > 5000) hits.clear();
+  return recent.length <= RATE_MAX;
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', 'https://photographer.fomus.jp');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -6,7 +20,24 @@ module.exports = async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const body = req.body || {};
+  // 他サイトからの送信（フォーム直POST・スクリプト）を断る。ブラウザの fetch は必ず Origin を付ける
+  const origin = req.headers.origin;
+  if (origin && !ALLOWED_ORIGINS.test(origin)) return res.status(403).json({ error: 'Forbidden' });
+  if (!String(req.headers['content-type'] || '').toLowerCase().startsWith('application/json')) {
+    return res.status(415).json({ error: 'Unsupported content type' });
+  }
+  if (!process.env.RESEND_API_KEY) {
+    console.error('RESEND_API_KEY is not configured');
+    return res.status(503).json({ error: 'Email is not configured' });
+  }
+
+  // 同じ接続元からの連続送信を制限する（インスタンス単位の簡易版。受信箱への大量送信を抑える）
+  const ip = String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || 'unknown').split(',')[0].trim();
+  if (!withinLimit(ip)) return res.status(429).json({ error: 'Too many requests' });
+
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  // 人には見えない入力欄（website）が埋まっていたら機械的な送信とみなし、送らずに成功を返す
+  if (typeof body.website === 'string' && body.website.trim()) return res.status(200).json({ success: true });
   const { lang } = body;
   const clip = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
   const rawName = clip(body.name, 100);
